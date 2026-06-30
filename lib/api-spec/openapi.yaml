@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Web Vulnerability Scanner API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: scanner
+    description: Vulnerability scanning operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /scan:
+    post:
+      operationId: startScan
+      tags: [scanner]
+      summary: Start a vulnerability scan
+      description: Initiates a security scan of the provided URL and returns a scan ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScanInput"
+      responses:
+        "200":
+          description: Scan completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScanResult"
+        "400":
+          description: Invalid URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Scan failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /scan/history:
+    get:
+      operationId: getScanHistory
+      tags: [scanner]
+      summary: Get recent scan history
+      description: Returns the last 20 scan results stored in memory
+      responses:
+        "200":
+          description: List of recent scans
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ScanSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +85,127 @@ components:
       required:
         - status
 
+    ScanInput:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          description: The URL to scan for vulnerabilities
+
+    Vulnerability:
+      type: object
+      required:
+        - id
+        - name
+        - severity
+        - category
+        - description
+        - recommendation
+        - found
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low, info]
+        category:
+          type: string
+        description:
+          type: string
+        recommendation:
+          type: string
+        found:
+          type: boolean
+        evidence:
+          type: ["string", "null"]
+
+    ScanResult:
+      type: object
+      required:
+        - id
+        - url
+        - scannedAt
+        - duration
+        - vulnerabilities
+        - summary
+        - riskScore
+        - statusCode
+        - serverInfo
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        scannedAt:
+          type: string
+        duration:
+          type: integer
+          description: Scan duration in milliseconds
+        vulnerabilities:
+          type: array
+          items:
+            $ref: "#/components/schemas/Vulnerability"
+        summary:
+          $ref: "#/components/schemas/VulnerabilitySummary"
+        riskScore:
+          type: integer
+          description: Overall risk score 0-100
+        statusCode:
+          type: integer
+        serverInfo:
+          type: ["string", "null"]
+
+    VulnerabilitySummary:
+      type: object
+      required:
+        - total
+        - critical
+        - high
+        - medium
+        - low
+        - info
+      properties:
+        total:
+          type: integer
+        critical:
+          type: integer
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+        info:
+          type: integer
+
+    ScanSummary:
+      type: object
+      required:
+        - id
+        - url
+        - scannedAt
+        - riskScore
+        - summary
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        scannedAt:
+          type: string
+        riskScore:
+          type: integer
+        summary:
+          $ref: "#/components/schemas/VulnerabilitySummary"
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
