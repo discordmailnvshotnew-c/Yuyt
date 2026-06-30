@@ -9,7 +9,8 @@ async function fetchPage(
   const controller = new AbortController();
   const tid = setTimeout(() => controller.abort(), 12000);
   const headers: Record<string, string> = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+    "User-Agent": "NexusScan-PenTest/1.0",
+    "X-NexusScan": "deface-preview",
     Accept: "text/html,application/xhtml+xml,*/*",
     "Accept-Language": "en-US,en;q=0.9",
   };

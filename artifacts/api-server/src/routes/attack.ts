@@ -5,6 +5,7 @@ const router = Router();
 interface AttackOptions {
   cookies?: string;
   extraHeaders?: Record<string, string>;
+  scanId?: string;
 }
 
 interface AttackResult {
@@ -19,6 +20,8 @@ interface AttackResult {
   attackUrl?: string | null;
 }
 
+export const NEXUS_UA = "NexusScan-PenTest/1.0";
+
 // ─── Fetch helper ─────────────────────────────────────────────────────────────
 
 async function fetchTarget(
@@ -32,12 +35,13 @@ async function fetchTarget(
   const extra: Record<string, string> = {};
   if (atk.cookies) extra["Cookie"] = atk.cookies;
   if (atk.extraHeaders) Object.assign(extra, atk.extraHeaders);
+  if (atk.scanId) extra["X-NexusScan"] = atk.scanId;
   try {
     return await fetch(url, {
       signal: controller.signal,
       ...rest,
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; SecurityScanner/1.0)",
+        "User-Agent": NEXUS_UA,
         Accept: "text/html,application/xhtml+xml,*/*;q=0.8",
         ...extra,
         ...(rest.headers ?? {}),
@@ -46,6 +50,30 @@ async function fetchTarget(
   } finally {
     clearTimeout(tid);
   }
+}
+
+// ─── Curl command builder ─────────────────────────────────────────────────────
+
+function curlCmd(
+  url: string,
+  opts: {
+    method?: string;
+    headers?: Record<string, string>;
+    body?: string;
+    scanId?: string;
+  } = {}
+): string {
+  const { method = "GET", headers = {}, body, scanId } = opts;
+  const parts: string[] = [`curl -v`];
+  if (method !== "GET") parts.push(`-X ${method}`);
+  parts.push(`"${url}"`);
+  parts.push(`-H "User-Agent: ${NEXUS_UA}"`);
+  if (scanId) parts.push(`-H "X-NexusScan: ${scanId}"`);
+  for (const [k, v] of Object.entries(headers)) {
+    parts.push(`-H "${k}: ${v}"`);
+  }
+  if (body) parts.push(`-d '${body}'`);
+  return parts.join(" \\\n  ");
 }
 
 function truncate(s: string, max = 3000): string {
@@ -723,6 +751,30 @@ async function dispatchAttack(vulnerabilityId: string, url: string, atk: AttackO
   };
 }
 
+// ─── Curl command builder per attack type ─────────────────────────────────────
+
+function buildCurlForAttack(
+  vulnerabilityId: string,
+  url: string,
+  attackUrl: string | null | undefined,
+  cookies: string | undefined,
+  scanId: string
+): string {
+  const target = attackUrl ?? url;
+  const cookieHeaders: Record<string, string> = cookies ? { Cookie: cookies } : {};
+
+  if (vulnerabilityId === "http-trace") {
+    return curlCmd(new URL(url).origin, { method: "TRACE", headers: { "X-NexusScan-Probe": "trace-test", ...cookieHeaders }, scanId });
+  }
+  if (vulnerabilityId === "cors-wildcard") {
+    return curlCmd(url, { headers: { "Origin": "https://evil-attacker.com", ...cookieHeaders }, scanId });
+  }
+  if (vulnerabilityId === "dangerous-http-methods") {
+    return curlCmd(target, { method: "PUT", headers: { "Content-Type": "text/plain", ...cookieHeaders }, body: "NexusScan probe", scanId });
+  }
+  return curlCmd(target, { headers: { ...cookieHeaders }, scanId });
+}
+
 // ─── Route ────────────────────────────────────────────────────────────────────
 
 router.post("/attack", async (req, res) => {
@@ -740,9 +792,16 @@ router.post("/attack", async (req, res) => {
     return;
   }
 
+  const scanId = `NS-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
   try {
-    const result = await dispatchAttack(vulnerabilityId, url, { cookies, extraHeaders });
-    res.json(result);
+    const result = await dispatchAttack(vulnerabilityId, url, { cookies, extraHeaders, scanId });
+
+    const curl = buildCurlForAttack(vulnerabilityId, url, result.attackUrl, cookies, scanId);
+
+    const logSection = `\n\n━━━ FIND THIS IN YOUR HOST LOGS ━━━\nUser-Agent to filter: ${NEXUS_UA}\nScan ID header:       X-NexusScan: ${scanId}\n\nEquivalent curl command:\n${curl}`;
+
+    res.json({ ...result, evidence: result.evidence + logSection });
   } catch (e) {
     res.status(500).json({ error: e instanceof Error ? e.message : "Attack failed" });
   }

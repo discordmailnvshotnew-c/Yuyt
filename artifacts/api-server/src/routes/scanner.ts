@@ -89,7 +89,8 @@ async function fetchTarget(
       signal: controller.signal,
       ...rest,
       headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; SecurityScanner/1.0)",
+        "User-Agent": "NexusScan-PenTest/1.0",
+        "X-NexusScan": "scan-active",
         Accept: "text/html,application/xhtml+xml,*/*;q=0.8",
         ...extraHeaders,
         ...(rest.headers ?? {}),

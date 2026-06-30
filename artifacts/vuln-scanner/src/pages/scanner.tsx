@@ -482,13 +482,36 @@ function VulnCard({ vuln, ctx }: { vuln: Vulnerability; ctx: ScanContext }) {
                 </div>
               )}
 
-              {/* Evidence */}
-              <div>
-                <p className="text-[10px] font-mono text-muted-foreground mb-1">TECHNICAL EVIDENCE</p>
-                <pre className={`text-xs font-mono whitespace-pre-wrap break-all p-3 rounded border border-border bg-background ${attackResult.success ? "text-red-300" : "text-emerald-300"}`}>
-                  {attackResult.evidence}
-                </pre>
-              </div>
+              {/* Evidence — split out log fingerprint section */}
+              {(() => {
+                const DIVIDER = "━━━ FIND THIS IN YOUR HOST LOGS ━━━";
+                const idx = attackResult.evidence.indexOf(DIVIDER);
+                const mainEvidence = idx !== -1 ? attackResult.evidence.slice(0, idx).trim() : attackResult.evidence;
+                const logSection = idx !== -1 ? attackResult.evidence.slice(idx).trim() : null;
+                return (
+                  <>
+                    {mainEvidence && (
+                      <div>
+                        <p className="text-[10px] font-mono text-muted-foreground mb-1">TECHNICAL EVIDENCE</p>
+                        <pre className={`text-xs font-mono whitespace-pre-wrap break-all p-3 rounded border border-border bg-background ${attackResult.success ? "text-red-300" : "text-emerald-300"}`}>
+                          {mainEvidence}
+                        </pre>
+                      </div>
+                    )}
+                    {logSection && (
+                      <div className="rounded-md border border-blue-500/30 bg-blue-500/5 p-3 space-y-2">
+                        <p className="text-[10px] font-mono text-blue-400 font-bold tracking-widest">VERIFY IN YOUR HOSTING LOGS (Vercel / Hostinger / cPanel)</p>
+                        <pre className="text-xs font-mono text-blue-200 whitespace-pre-wrap break-all leading-relaxed">
+                          {logSection}
+                        </pre>
+                        <p className="text-[10px] font-mono text-muted-foreground">
+                          In Vercel: Functions → Logs tab. In Hostinger: hPanel → Access Logs. In cPanel: Metrics → Raw Access. Filter by the User-Agent or X-NexusScan header above.
+                        </p>
+                      </div>
+                    )}
+                  </>
+                );
+              })()}
 
               {/* Raw response body */}
               {showRaw && attackResult.responseBody && (
