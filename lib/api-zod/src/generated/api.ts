@@ -35,7 +35,9 @@ export const StartScanResponse = zod.object({
   "name": zod.string(),
   "severity": zod.enum(['critical', 'high', 'medium', 'low', 'info']),
   "category": zod.string(),
+  "attackVector": zod.string().describe('How an attacker would exploit this vulnerability'),
   "description": zod.string(),
+  "whatHackerCanDo": zod.string().describe('Concrete impact — what a real attacker can do if this is exploited'),
   "recommendation": zod.string(),
   "found": zod.boolean(),
   "evidence": zod.string().nullish()

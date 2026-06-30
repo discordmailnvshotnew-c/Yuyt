@@ -101,7 +101,9 @@ components:
         - name
         - severity
         - category
+        - attackVector
         - description
+        - whatHackerCanDo
         - recommendation
         - found
       properties:
@@ -114,8 +116,14 @@ components:
           enum: [critical, high, medium, low, info]
         category:
           type: string
+        attackVector:
+          type: string
+          description: How an attacker would exploit this vulnerability
         description:
           type: string
+        whatHackerCanDo:
+          type: string
+          description: Concrete impact — what a real attacker can do if this is exploited
         recommendation:
           type: string
         found:
