@@ -102,6 +102,40 @@ export interface ScanSummary {
   summary: VulnerabilitySummary;
 }
 
+export type AttackInputExtraHeaders = {[key: string]: string};
+
+export interface AttackInput {
+  url: string;
+  /** The vulnerability id to exploit (e.g. sql-injection, reflected-xss) */
+  vulnerabilityId: string;
+  cookies?: string;
+  extraHeaders?: AttackInputExtraHeaders;
+}
+
+export interface AttackResult {
+  vulnerabilityId: string;
+  attackType: string;
+  /** Whether the attack confirmed the vulnerability is exploitable */
+  success: boolean;
+  payloadsUsed: string[];
+  /** Technical proof — what was returned / confirmed */
+  evidence: string;
+  /** Plain-language description of what was achieved */
+  summary: string;
+  /**
+     * Truncated raw response body from the server
+     * @nullable
+     */
+  responseBody?: string | null;
+  /** @nullable */
+  responseStatus?: number | null;
+  /**
+     * The exact URL or request that triggered the vulnerability
+     * @nullable
+     */
+  attackUrl?: string | null;
+}
+
 export interface ErrorResponse {
   error: string;
 }

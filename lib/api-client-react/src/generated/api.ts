@@ -20,6 +20,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AttackInput,
+  AttackResult,
   CrawlResult,
   ErrorResponse,
   HealthStatus,
@@ -270,6 +272,76 @@ export const useStartCrawlScan = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getStartCrawlScanMutationOptions(options));
+    }
+
+export const getRunAttackUrl = () => {
+
+
+
+
+  return `/api/attack`
+}
+
+/**
+ * @summary Execute a proof-of-concept attack against a target
+ */
+export const runAttack = async (attackInput: AttackInput, options?: RequestInit): Promise<AttackResult> => {
+
+  return customFetch<AttackResult>(getRunAttackUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(attackInput)
+  }
+);}
+
+
+
+
+export const getRunAttackMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAttack>>, TError,{data: BodyType<AttackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runAttack>>, TError,{data: BodyType<AttackInput>}, TContext> => {
+
+const mutationKey = ['runAttack'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAttack>>, {data: BodyType<AttackInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  runAttack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunAttackMutationResult = NonNullable<Awaited<ReturnType<typeof runAttack>>>
+    export type RunAttackMutationBody = BodyType<AttackInput>
+    export type RunAttackMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Execute a proof-of-concept attack against a target
+ */
+export const useRunAttack = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAttack>>, TError,{data: BodyType<AttackInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof runAttack>>,
+        TError,
+        {data: BodyType<AttackInput>},
+        TContext
+      > => {
+      return useMutation(getRunAttackMutationOptions(options));
     }
 
 export const getGetScanHistoryUrl = () => {

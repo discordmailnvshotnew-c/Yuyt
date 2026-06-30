@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './attackInput';
+export * from './attackInputExtraHeaders';
+export * from './attackResult';
 export * from './crawlResult';
 export * from './errorResponse';
 export * from './healthStatus';

@@ -113,6 +113,29 @@ export const StartCrawlScanResponse = zod.object({
 
 
 /**
+ * @summary Execute a proof-of-concept attack against a target
+ */
+export const RunAttackBody = zod.object({
+  "url": zod.string(),
+  "vulnerabilityId": zod.string().describe('The vulnerability id to exploit (e.g. sql-injection, reflected-xss)'),
+  "cookies": zod.string().optional(),
+  "extraHeaders": zod.record(zod.string(), zod.string()).optional()
+})
+
+export const RunAttackResponse = zod.object({
+  "vulnerabilityId": zod.string(),
+  "attackType": zod.string(),
+  "success": zod.boolean().describe('Whether the attack confirmed the vulnerability is exploitable'),
+  "payloadsUsed": zod.array(zod.string()),
+  "evidence": zod.string().describe('Technical proof — what was returned \/ confirmed'),
+  "summary": zod.string().describe('Plain-language description of what was achieved'),
+  "responseBody": zod.string().nullish().describe('Truncated raw response body from the server'),
+  "responseStatus": zod.number().nullish(),
+  "attackUrl": zod.string().nullish().describe('The exact URL or request that triggered the vulnerability')
+})
+
+
+/**
  * @summary Get recent scan history
  */
 export const GetScanHistoryResponseItem = zod.object({

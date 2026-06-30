@@ -88,6 +88,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /attack:
+    post:
+      operationId: runAttack
+      tags: [scanner]
+      summary: Execute a proof-of-concept attack against a target
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttackInput"
+      responses:
+        "200":
+          description: Attack executed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttackResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Attack failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /scan/history:
     get:
       operationId: getScanHistory
@@ -289,6 +320,58 @@ components:
           type: integer
         summary:
           $ref: "#/components/schemas/VulnerabilitySummary"
+
+    AttackInput:
+      type: object
+      required: [url, vulnerabilityId]
+      properties:
+        url:
+          type: string
+        vulnerabilityId:
+          type: string
+          description: The vulnerability id to exploit (e.g. sql-injection, reflected-xss)
+        cookies:
+          type: string
+        extraHeaders:
+          type: object
+          additionalProperties:
+            type: string
+
+    AttackResult:
+      type: object
+      required:
+        - vulnerabilityId
+        - attackType
+        - success
+        - payloadsUsed
+        - evidence
+        - summary
+      properties:
+        vulnerabilityId:
+          type: string
+        attackType:
+          type: string
+        success:
+          type: boolean
+          description: Whether the attack confirmed the vulnerability is exploitable
+        payloadsUsed:
+          type: array
+          items:
+            type: string
+        evidence:
+          type: string
+          description: Technical proof — what was returned / confirmed
+        summary:
+          type: string
+          description: Plain-language description of what was achieved
+        responseBody:
+          type: ["string", "null"]
+          description: Truncated raw response body from the server
+        responseStatus:
+          type: ["integer", "null"]
+        attackUrl:
+          type: ["string", "null"]
+          description: The exact URL or request that triggered the vulnerability
 
     ErrorResponse:
       type: object
