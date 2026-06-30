@@ -23,6 +23,8 @@ import type {
   AttackInput,
   AttackResult,
   CrawlResult,
+  DefaceInput,
+  DefaceResult,
   ErrorResponse,
   HealthStatus,
   ScanInput,
@@ -342,6 +344,76 @@ export const useRunAttack = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getRunAttackMutationOptions(options));
+    }
+
+export const getDefacePreviewUrl = () => {
+
+
+
+
+  return `/api/deface-preview`
+}
+
+/**
+ * @summary Fetch a page and inject defacement content as a PoC
+ */
+export const defacePreview = async (defaceInput: DefaceInput, options?: RequestInit): Promise<DefaceResult> => {
+
+  return customFetch<DefaceResult>(getDefacePreviewUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(defaceInput)
+  }
+);}
+
+
+
+
+export const getDefacePreviewMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof defacePreview>>, TError,{data: BodyType<DefaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof defacePreview>>, TError,{data: BodyType<DefaceInput>}, TContext> => {
+
+const mutationKey = ['defacePreview'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof defacePreview>>, {data: BodyType<DefaceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  defacePreview(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DefacePreviewMutationResult = NonNullable<Awaited<ReturnType<typeof defacePreview>>>
+    export type DefacePreviewMutationBody = BodyType<DefaceInput>
+    export type DefacePreviewMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Fetch a page and inject defacement content as a PoC
+ */
+export const useDefacePreview = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof defacePreview>>, TError,{data: BodyType<DefaceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof defacePreview>>,
+        TError,
+        {data: BodyType<DefaceInput>},
+        TContext
+      > => {
+      return useMutation(getDefacePreviewMutationOptions(options));
     }
 
 export const getGetScanHistoryUrl = () => {

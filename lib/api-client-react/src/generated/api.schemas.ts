@@ -102,6 +102,43 @@ export interface ScanSummary {
   summary: VulnerabilitySummary;
 }
 
+/**
+ * overlay=full-screen banner, replace=replace body, inject=inject at top
+ */
+export type DefaceInputMode = typeof DefaceInputMode[keyof typeof DefaceInputMode];
+
+
+export const DefaceInputMode = {
+  overlay: 'overlay',
+  replace: 'replace',
+  inject: 'inject',
+} as const;
+
+export type DefaceInputExtraHeaders = {[key: string]: string};
+
+export interface DefaceInput {
+  url: string;
+  /** Attacker message to display on the page */
+  message?: string;
+  /** URL of image to inject (optional) */
+  imageUrl?: string;
+  /** overlay=full-screen banner, replace=replace body, inject=inject at top */
+  mode?: DefaceInputMode;
+  cookies?: string;
+  extraHeaders?: DefaceInputExtraHeaders;
+}
+
+export interface DefaceResult {
+  url: string;
+  /** Complete modified HTML to render in iframe */
+  defacedHtml: string;
+  mode: string;
+  /** The XSS / injection payload that would achieve this in a real attack */
+  payloadUsed: string;
+  /** Whether the original page was successfully fetched */
+  fetchedOk?: boolean;
+}
+
 export type AttackInputExtraHeaders = {[key: string]: string};
 
 export interface AttackInput {

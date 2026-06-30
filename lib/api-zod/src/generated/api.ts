@@ -136,6 +136,27 @@ export const RunAttackResponse = zod.object({
 
 
 /**
+ * @summary Fetch a page and inject defacement content as a PoC
+ */
+export const DefacePreviewBody = zod.object({
+  "url": zod.string(),
+  "message": zod.string().optional().describe('Attacker message to display on the page'),
+  "imageUrl": zod.string().optional().describe('URL of image to inject (optional)'),
+  "mode": zod.enum(['overlay', 'replace', 'inject']).optional().describe('overlay=full-screen banner, replace=replace body, inject=inject at top'),
+  "cookies": zod.string().optional(),
+  "extraHeaders": zod.record(zod.string(), zod.string()).optional()
+})
+
+export const DefacePreviewResponse = zod.object({
+  "url": zod.string(),
+  "defacedHtml": zod.string().describe('Complete modified HTML to render in iframe'),
+  "mode": zod.string(),
+  "payloadUsed": zod.string().describe('The XSS \/ injection payload that would achieve this in a real attack'),
+  "fetchedOk": zod.boolean().optional().describe('Whether the original page was successfully fetched')
+})
+
+
+/**
  * @summary Get recent scan history
  */
 export const GetScanHistoryResponseItem = zod.object({

@@ -119,6 +119,37 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /deface-preview:
+    post:
+      operationId: defacePreview
+      tags: [scanner]
+      summary: Fetch a page and inject defacement content as a PoC
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DefaceInput"
+      responses:
+        "200":
+          description: Defaced HTML returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DefaceResult"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /scan/history:
     get:
       operationId: getScanHistory
@@ -320,6 +351,47 @@ components:
           type: integer
         summary:
           $ref: "#/components/schemas/VulnerabilitySummary"
+
+    DefaceInput:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+        message:
+          type: string
+          description: Attacker message to display on the page
+        imageUrl:
+          type: string
+          description: URL of image to inject (optional)
+        mode:
+          type: string
+          enum: [overlay, replace, inject]
+          description: "overlay=full-screen banner, replace=replace body, inject=inject at top"
+        cookies:
+          type: string
+        extraHeaders:
+          type: object
+          additionalProperties:
+            type: string
+
+    DefaceResult:
+      type: object
+      required: [url, defacedHtml, mode, payloadUsed]
+      properties:
+        url:
+          type: string
+        defacedHtml:
+          type: string
+          description: Complete modified HTML to render in iframe
+        mode:
+          type: string
+        payloadUsed:
+          type: string
+          description: The XSS / injection payload that would achieve this in a real attack
+        fetchedOk:
+          type: boolean
+          description: Whether the original page was successfully fetched
 
     AttackInput:
       type: object
