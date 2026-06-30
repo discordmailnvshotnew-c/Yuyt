@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import {
   useStartScan, useStartCrawlScan, useRunAttack, getGetScanHistoryQueryKey,
 } from "@workspace/api-client-react";
+import { DefaceLab } from "@/components/deface-lab";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   Shield, ShieldAlert, ShieldCheck, Terminal, AlertTriangle, AlertCircle,
@@ -223,6 +224,13 @@ export function Scanner() {
 
       {singleResult && !isScanning && <SingleResults result={singleResult} ctx={scanContext} />}
       {crawlResult && !isScanning && <CrawlResults result={crawlResult} ctx={scanContext} activeIdx={activePageIdx} setActiveIdx={setActivePageIdx} />}
+      {(singleResult || crawlResult) && !isScanning && (
+        <DefaceLab
+          targetUrl={scanContext.url}
+          cookies={scanContext.cookies}
+          extraHeaders={scanContext.extraHeaders}
+        />
+      )}
     </div>
   );
 }
