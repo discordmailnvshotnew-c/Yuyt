@@ -9,9 +9,20 @@ export interface HealthStatus {
   status: string;
 }
 
+/**
+ * Extra HTTP headers to include in all requests
+ */
+export type ScanInputExtraHeaders = {[key: string]: string};
+
 export interface ScanInput {
-  /** The URL to scan for vulnerabilities */
+  /** The URL to scan */
   url: string;
+  /** Raw Cookie header value e.g. session=abc; token=xyz */
+  cookies?: string;
+  /** Extra HTTP headers to include in all requests */
+  extraHeaders?: ScanInputExtraHeaders;
+  /** Max pages to crawl (crawl mode only, default 10) */
+  maxPages?: number;
 }
 
 export type VulnerabilitySeverity = typeof VulnerabilitySeverity[keyof typeof VulnerabilitySeverity];
@@ -30,10 +41,8 @@ export interface Vulnerability {
   name: string;
   severity: VulnerabilitySeverity;
   category: string;
-  /** How an attacker would exploit this vulnerability */
   attackVector: string;
   description: string;
-  /** Concrete impact — what a real attacker can do if this is exploited */
   whatHackerCanDo: string;
   recommendation: string;
   found: boolean;
@@ -54,15 +63,35 @@ export interface ScanResult {
   id: string;
   url: string;
   scannedAt: string;
-  /** Scan duration in milliseconds */
   duration: number;
   vulnerabilities: Vulnerability[];
   summary: VulnerabilitySummary;
-  /** Overall risk score 0-100 */
   riskScore: number;
   statusCode: number;
   /** @nullable */
   serverInfo: string | null;
+}
+
+export interface PageScanResult {
+  url: string;
+  statusCode: number;
+  vulnerabilities: Vulnerability[];
+  summary: VulnerabilitySummary;
+  riskScore: number;
+  duration: number;
+  /** @nullable */
+  error?: string | null;
+}
+
+export interface CrawlResult {
+  id: string;
+  rootUrl: string;
+  scannedAt: string;
+  duration: number;
+  pagesScanned: number;
+  pages: PageScanResult[];
+  totalSummary: VulnerabilitySummary;
+  overallRiskScore: number;
 }
 
 export interface ScanSummary {

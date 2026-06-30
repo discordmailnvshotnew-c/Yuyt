@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -18,26 +17,28 @@ export const HealthCheckResponse = zod.object({
 
 
 /**
- * Initiates a security scan of the provided URL and returns a scan ID
- * @summary Start a vulnerability scan
+ * @summary Scan a single URL
  */
 export const StartScanBody = zod.object({
-  "url": zod.string().describe('The URL to scan for vulnerabilities')
+  "url": zod.string().describe('The URL to scan'),
+  "cookies": zod.string().optional().describe('Raw Cookie header value e.g. session=abc; token=xyz'),
+  "extraHeaders": zod.record(zod.string(), zod.string()).optional().describe('Extra HTTP headers to include in all requests'),
+  "maxPages": zod.number().optional().describe('Max pages to crawl (crawl mode only, default 10)')
 })
 
 export const StartScanResponse = zod.object({
   "id": zod.string(),
   "url": zod.string(),
   "scannedAt": zod.string(),
-  "duration": zod.number().describe('Scan duration in milliseconds'),
+  "duration": zod.number(),
   "vulnerabilities": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
   "severity": zod.enum(['critical', 'high', 'medium', 'low', 'info']),
   "category": zod.string(),
-  "attackVector": zod.string().describe('How an attacker would exploit this vulnerability'),
+  "attackVector": zod.string(),
   "description": zod.string(),
-  "whatHackerCanDo": zod.string().describe('Concrete impact — what a real attacker can do if this is exploited'),
+  "whatHackerCanDo": zod.string(),
   "recommendation": zod.string(),
   "found": zod.boolean(),
   "evidence": zod.string().nullish()
@@ -50,14 +51,68 @@ export const StartScanResponse = zod.object({
   "low": zod.number(),
   "info": zod.number()
 }),
-  "riskScore": zod.number().describe('Overall risk score 0-100'),
+  "riskScore": zod.number(),
   "statusCode": zod.number(),
   "serverInfo": zod.string().nullable()
 })
 
 
 /**
- * Returns the last 20 scan results stored in memory
+ * @summary Crawl a site and scan every discovered page
+ */
+export const StartCrawlScanBody = zod.object({
+  "url": zod.string().describe('The URL to scan'),
+  "cookies": zod.string().optional().describe('Raw Cookie header value e.g. session=abc; token=xyz'),
+  "extraHeaders": zod.record(zod.string(), zod.string()).optional().describe('Extra HTTP headers to include in all requests'),
+  "maxPages": zod.number().optional().describe('Max pages to crawl (crawl mode only, default 10)')
+})
+
+export const StartCrawlScanResponse = zod.object({
+  "id": zod.string(),
+  "rootUrl": zod.string(),
+  "scannedAt": zod.string(),
+  "duration": zod.number(),
+  "pagesScanned": zod.number(),
+  "pages": zod.array(zod.object({
+  "url": zod.string(),
+  "statusCode": zod.number(),
+  "vulnerabilities": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "severity": zod.enum(['critical', 'high', 'medium', 'low', 'info']),
+  "category": zod.string(),
+  "attackVector": zod.string(),
+  "description": zod.string(),
+  "whatHackerCanDo": zod.string(),
+  "recommendation": zod.string(),
+  "found": zod.boolean(),
+  "evidence": zod.string().nullish()
+})),
+  "summary": zod.object({
+  "total": zod.number(),
+  "critical": zod.number(),
+  "high": zod.number(),
+  "medium": zod.number(),
+  "low": zod.number(),
+  "info": zod.number()
+}),
+  "riskScore": zod.number(),
+  "duration": zod.number(),
+  "error": zod.string().nullish()
+})),
+  "totalSummary": zod.object({
+  "total": zod.number(),
+  "critical": zod.number(),
+  "high": zod.number(),
+  "medium": zod.number(),
+  "low": zod.number(),
+  "info": zod.number()
+}),
+  "overallRiskScore": zod.number()
+})
+
+
+/**
  * @summary Get recent scan history
  */
 export const GetScanHistoryResponseItem = zod.object({

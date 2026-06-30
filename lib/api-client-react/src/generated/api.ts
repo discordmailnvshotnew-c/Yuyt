@@ -20,6 +20,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CrawlResult,
   ErrorResponse,
   HealthStatus,
   ScanInput,
@@ -63,7 +64,6 @@ export const getHealthCheckUrl = () => {
 }
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const healthCheck = async ( options?: RequestInit): Promise<HealthStatus> => {
@@ -141,8 +141,7 @@ export const getStartScanUrl = () => {
 }
 
 /**
- * Initiates a security scan of the provided URL and returns a scan ID
- * @summary Start a vulnerability scan
+ * @summary Scan a single URL
  */
 export const startScan = async (scanInput: ScanInput, options?: RequestInit): Promise<ScanResult> => {
 
@@ -190,7 +189,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type StartScanMutationError = ErrorType<ErrorResponse>
 
     /**
- * @summary Start a vulnerability scan
+ * @summary Scan a single URL
  */
 export const useStartScan = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startScan>>, TError,{data: BodyType<ScanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -203,6 +202,76 @@ export const useStartScan = <TError = ErrorType<ErrorResponse>,
       return useMutation(getStartScanMutationOptions(options));
     }
 
+export const getStartCrawlScanUrl = () => {
+
+
+
+
+  return `/api/scan/crawl`
+}
+
+/**
+ * @summary Crawl a site and scan every discovered page
+ */
+export const startCrawlScan = async (scanInput: ScanInput, options?: RequestInit): Promise<CrawlResult> => {
+
+  return customFetch<CrawlResult>(getStartCrawlScanUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(scanInput)
+  }
+);}
+
+
+
+
+export const getStartCrawlScanMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCrawlScan>>, TError,{data: BodyType<ScanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startCrawlScan>>, TError,{data: BodyType<ScanInput>}, TContext> => {
+
+const mutationKey = ['startCrawlScan'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startCrawlScan>>, {data: BodyType<ScanInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  startCrawlScan(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartCrawlScanMutationResult = NonNullable<Awaited<ReturnType<typeof startCrawlScan>>>
+    export type StartCrawlScanMutationBody = BodyType<ScanInput>
+    export type StartCrawlScanMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Crawl a site and scan every discovered page
+ */
+export const useStartCrawlScan = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCrawlScan>>, TError,{data: BodyType<ScanInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startCrawlScan>>,
+        TError,
+        {data: BodyType<ScanInput>},
+        TContext
+      > => {
+      return useMutation(getStartCrawlScanMutationOptions(options));
+    }
+
 export const getGetScanHistoryUrl = () => {
 
 
@@ -212,7 +281,6 @@ export const getGetScanHistoryUrl = () => {
 }
 
 /**
- * Returns the last 20 scan results stored in memory
  * @summary Get recent scan history
  */
 export const getScanHistory = async ( options?: RequestInit): Promise<ScanSummary[]> => {

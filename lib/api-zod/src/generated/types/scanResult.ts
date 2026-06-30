@@ -12,11 +12,9 @@ export interface ScanResult {
   id: string;
   url: string;
   scannedAt: string;
-  /** Scan duration in milliseconds */
   duration: number;
   vulnerabilities: Vulnerability[];
   summary: VulnerabilitySummary;
-  /** Overall risk score 0-100 */
   riskScore: number;
   statusCode: number;
   /** @nullable */

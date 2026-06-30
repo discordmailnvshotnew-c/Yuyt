@@ -5,8 +5,15 @@
  * Web Vulnerability Scanner API
  * OpenAPI spec version: 0.1.0
  */
+import type { ScanInputExtraHeaders } from './scanInputExtraHeaders';
 
 export interface ScanInput {
-  /** The URL to scan for vulnerabilities */
+  /** The URL to scan */
   url: string;
+  /** Raw Cookie header value e.g. session=abc; token=xyz */
+  cookies?: string;
+  /** Extra HTTP headers to include in all requests */
+  extraHeaders?: ScanInputExtraHeaders;
+  /** Max pages to crawl (crawl mode only, default 10) */
+  maxPages?: number;
 }
